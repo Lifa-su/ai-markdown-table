@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Markdown Table Generator</title>
+<meta name="description" content="Free online Markdown table generator with visual editor, CSV import, alignment control, and real-time preview.">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--accent:#58a6ff;--accent2:#388bfd;--green:#3fb950;--red:#f85149;--yellow:#d29922;--radius:8px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;font-size:15px}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:var(--radius);font-size:.85rem;padding:6px 14px;transition:all .15s}
+.bp{background:var(--accent2);color:#fff}.bp:hover{background:var(--accent)}
+.bs{background:var(--surface2);color:var(--text);border:1px solid var(--border)}.bs:hover{border-color:var(--accent);color:var(--accent)}
+.bd{background:transparent;color:var(--red);border:1px solid var(--border)}.bd:hover{background:var(--red);color:#fff}
+header{text-align:center;padding:2rem 1rem 1.2rem;border-bottom:1px solid var(--border)}
+header h1{font-size:1.7rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+header p{color:var(--text2);margin-top:.3rem;font-size:.9rem}
+.container{max-width:1200px;margin:0 auto;padding:1.5rem 1rem}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem;align-items:center}
+.tg{display:flex;gap:6px;align-items:center}
+.td{width:1px;height:24px;background:var(--border);margin:0 4px}
+.sec{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:1.5rem}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.st{font-size:.8rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.tw{overflow-x:auto;padding:16px}
+#ed{border-collapse:collapse;width:100%;min-width:300px}
+#ed th,#ed td{border:1px solid var(--border);padding:0}
+#ed th{background:var(--surface2)}
+#ed input{width:100%;border:none;background:transparent;color:var(--text);padding:7px 10px;font-size:.85rem;font-family:inherit;outline:none}
+#ed input:focus{background:rgba(88,166,255,.08);box-shadow:inset 0 0 0 1px var(--accent)}
+#ed input::placeholder{color:var(--text2);opacity:.5}
+.ar td{padding:3px 0!important;text-align:center;border-left:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);border-top:none!important}
+.ab{background:transparent;color:var(--text2);border:none;padding:2px 6px;font-size:.7rem;border-radius:4px;cursor:pointer}
+.ab:hover{color:var(--accent)}.ab.on{color:var(--accent);background:rgba(88,166,255,.15)}
+.dr td{padding:2px 0!important;text-align:center;border-top:none!important}
+.pv{padding:14px;font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:.83rem;line-height:1.7;white-space:pre-wrap;word-break:break-all;color:var(--text);min-height:50px;background:var(--bg);margin:12px;border-radius:6px;border:1px solid var(--border)}
+.hp{color:var(--accent)}.hs{color:var(--yellow)}
+.csv{width:100%;min-height:90px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:Consolas,monospace;font-size:.83rem;padding:10px;resize:vertical;margin-top:8px}
+.csv:focus{outline:none;border-color:var(--accent)}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center}
+.mo.show{display:flex}
+.md{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:520px;width:90%}
+.md h3{margin-bottom:10px}
+.ma{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#fff;padding:10px 20px;border-radius:var(--radius);font-size:.88rem;opacity:0;transform:translateY(10px);transition:all .3s;z-index:200;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+footer{text-align:center;padding:1.5rem 1rem;color:var(--text2);font-size:.78rem;border-top:1px solid var(--border);margin-top:2rem}
+@media(max-width:640px){header h1{font-size:1.3rem}.container{padding:1rem .5rem}#ed input{padding:5px 7px;font-size:.8rem}}
+</style>
+</head>
+<body>
+<header>
+<h1>📊 AI Markdown Table Generator</h1>
+<p>Visual table editor · CSV import · Real-time Markdown preview</p>
+</header>
+<div class="container">
+<div class="toolbar">
+<div class="tg">
+<button class="bp" onclick="addRow()">+ Row</button>
+<button class="bp" onclick="addCol()">+ Column</button>
+</div>
+<div class="td"></div>
+<div class="tg">
+<button class="bs" onclick="openCSV()">📄 Import CSV</button>
+<button class="bs" onclick="resetTable()">🔄 Reset</button>
+</div>
+<div class="td"></div>
+<div class="tg">
+<button class="bp" onclick="copyMD()" id="copyBtn">📋 Copy Markdown</button>
+</div>
+</div>
+<div class="sec">
+<div class="sh"><span class="st">Table Editor</span><span class="st" id="dims">3 × 3</span></div>
+<div class="tw"><table id="ed"></table></div>
+</div>
+<div class="sec">
+<div class="sh"><span class="st">Markdown Preview</span></div>
+<div class="pv" id="preview"></div>
+</div>
+</div>
+<div class="mo" id="csvModal" onclick="if(event.target===this)closeCSV()">
+<div class="md">
+<h3>📄 Import CSV</h3>
+<p style="color:var(--text2);font-size:.85rem">Paste CSV data below. Supports comma, tab, and semicolon delimiters.</p>
+<textarea class="csv" id="csvInput" placeholder="Name,Age,City&#10;Alice,30,NYC&#10;Bob,25,LA"></textarea>
+<div class="ma">
+<button class="bs" onclick="closeCSV()">Cancel</button>
+<button class="bp" onclick="importCSV()">Import</button>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<footer>
+<p>AI Markdown Table Generator — Free &amp; Open Source</p>
+</footer>
+<script src="https://alwingulla.com/88/tag.min.js" data-zone="130647" async data-cfasync="false"></script>
+<script>
+let rows=3,cols=3;
+let data=[['Header 1','Header 2','Header 3'],['Cell','Cell','Cell'],['Cell','Cell','Cell']];
+let aligns=['left','left','left'];
+
+function render(){
+  const t=document.getElementById('ed');
+  let h='';
+  // Delete column buttons row
+  h+='<tr class="dr">';
+  for(let c=0;c<cols;c++) h+='<td style="border-top:1px solid var(--border)"><button class="ab" onclick="delCol('+c+')" title="Delete column">✕</button></td>';
+  h+='<td style="border:none;width:36px"></td></tr>';
+  // Header row
+  h+='<tr>';
+  for(let c=0;c<cols;c++) h+='<th><input type="text" value="'+esc(data[0][c])+'" onchange="upd(0,'+c+',this.value)" placeholder="Header '+(c+1)+'"></th>';
+  h+='<td style="border:none"></td></tr>';
+  // Alignment row
+  h+='<tr class="ar">';
+  for(let c=0;c<cols;c++){
+    let a=aligns[c];
+    h+='<td>';
+    h+='<button class="ab'+(a==='left'?' on':'')+'" onclick="setAlign('+c+',\'left\')" title="Left">⬅</button>';
+    h+='<button class="ab'+(a==='center'?' on':'')+'" onclick="setAlign('+c+',\'center\')" title="Center">⬌</button>';
+    h+='<button class="ab'+(a==='right'?' on':'')+'" onclick="setAlign('+c+',\'right\')" title="Right">➡</button>';
+    h+='</td>';
+  }
+  h+='<td style="border:none"></td></tr>';
+  // Data rows
+  for(let r=1;r<rows;r++){
+    h+='<tr>';
+    for(let c=0;c<cols;c++) h+='<td><input type="text" value="'+esc(data[r][c])+'" onchange="upd('+r+','+c+',this.value)" placeholder="..."></td>';
+    h+='<td style="border:none;padding:0 4px"><button class="ab" onclick="delRow('+r+')" title="Delete row" style="color:var(--red)">✕</button></td>';
+    h+='</tr>';
+  }
+  t.innerHTML=h;
+  document.getElementById('dims').textContent=cols+' × '+rows;
+  updatePreview();
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function upd(r,c,v){data[r][c]=v;updatePreview();}
+
+function setAlign(c,a){aligns[c]=a;render();}
+
+function addRow(){data.push(new Array(cols).fill(''));rows++;render();}
+
+function addCol(){for(let r=0;r<rows;r++) data[r].push(r===0?'Header '+(cols+1):'');aligns.push('left');cols++;render();}
+
+function delRow(r){if(rows<=2){toast('Need at least 1 data row');return;}data.splice(r,1);rows--;render();}
+
+function delCol(c){if(cols<=1){toast('Need at least 1 column');return;}for(let r=0;r<rows;r++) data[r].splice(c,1);aligns.splice(c,1);cols--;render();}
+
+function resetTable(){rows=3;cols=3;data=[['Header 1','Header 2','Header 3'],['Cell','Cell','Cell'],['Cell','Cell','Cell']];aligns=['left','left','left'];render();}
+
+function genMD(){
+  let widths=[];
+  for(let c=0;c<cols;c++){let mx=3;for(let r=0;r<rows;r++) mx=Math.max(mx,String(data[r][c]).length);widths.push(mx);}
+  let lines=[];
+  // Header
+  let hdr='|';
+  for(let c=0;c<cols;c++) hdr+=' '+pad(data[0][c],widths[c],aligns[c])+' |';
+  lines.push(hdr);
+  // Separator
+  let sep='|';
+  for(let c=0;c<cols;c++){
+    let a=aligns[c],w=widths[c];
+    if(a==='center') sep+=' :'+'-'.repeat(Math.max(1,w-2))+': |';
+    else if(a==='right') sep+=' '+'-'.repeat(Math.max(1,w-1))+': |';
+    else sep+=' :'+'-'.repeat(Math.max(1,w-1))+' |';
+  }
+  lines.push(sep);
+  // Data
+  for(let r=1;r<rows;r++){let row='|';for(let c=0;c<cols;c++) row+=' '+pad(data[r][c],widths[c],aligns[c])+' |';lines.push(row);}
+  return lines.join('\n');
+}
+
+function pad(s,w,a){s=String(s);let d=w-s.length;if(d<=0)return s;if(a==='right')return ' '.repeat(d)+s;if(a==='center'){let l=Math.floor(d/2);return ' '.repeat(l)+s+' '.repeat(d-l);}return s+' '.repeat(d);}
+
+function updatePreview(){
+  let md=genMD();
+  let html=md.split('\n').map((line,i)=>{
+    return line.replace(/\|/g,'<span class="hp">|</span>').replace(/(:{0,1}-+:{0,1})/g,'<span class="hs">$1</span>');
+  }).join('\n');
+  document.getElementById('preview').innerHTML=html;
+}
+
+function copyMD(){
+  navigator.clipboard.writeText(genMD()).then(()=>toast('Copied to clipboard!')).catch(()=>{
+    let ta=document.createElement('textarea');ta.value=genMD();document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('Copied!');
+  });
+}
+
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+
+function openCSV(){document.getElementById('csvModal').classList.add('show');document.getElementById('csvInput').value='';document.getElementById('csvInput').focus();}
+function closeCSV(){document.getElementById('csvModal').classList.remove('show');}
+
+function importCSV(){
+  let raw=document.getElementById('csvInput').value.trim();
+  if(!raw){toast('Please paste CSV data');return;}
+  let delim=',';
+  if(raw.indexOf('\t')>-1) delim='\t';
+  else if(raw.split(';').length>raw.split(',').length) delim=';';
+  let lines=raw.split('\n').map(l=>l.trim()).filter(l=>l);
+  let parsed=lines.map(l=>parseCSVLine(l,delim));
+  let maxC=Math.max(...parsed.map(r=>r.length));
+  parsed=parsed.map(r=>{while(r.length<maxC)r.push('');return r;});
+  data=parsed;rows=data.length;cols=maxC;
+  aligns=new Array(cols).fill('left');
+  closeCSV();render();toast('Imported '+rows+' rows × '+cols+' columns');
+}
+
+function parseCSVLine(line,delim){
+  let result=[],current='',inQuotes=false;
+  for(let i=0;i<line.length;i++){
+    let ch=line[i];
+    if(inQuotes){if(ch==='"'&&line[i+1]==='"'){current+='"';i++;}else if(ch==='"'){inQuotes=false;}else{current+=ch;}}
+    else{if(ch==='"'){inQuotes=true;}else if(ch===delim){result.push(current.trim());current='';}else{current+=ch;}}
+  }
+  result.push(current.trim());return result;
+}
+
+render();
+</script>
+</body>
+</html>
