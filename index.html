@@ -1,251 +1,204 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Markdown Table Generator</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#1a1a2e;color:#e0e0e0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px}
-h1{text-align:center;font-size:1.8rem;margin-bottom:8px;background:linear-gradient(135deg,#00d2ff,#7b2ff7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.sub{text-align:center;color:#888;font-size:.9rem;margin-bottom:24px}
-.wrap{max-width:1100px;margin:0 auto}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.btn{padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-size:.85rem;transition:all .2s;font-weight:500}
-.bp{background:#7b2ff7;color:#fff}.bp:hover{background:#6a1fe0}
-.bd{background:#e74c3c;color:#fff}.bd:hover{background:#c0392b}
-.bs{background:#2d2d44;color:#e0e0e0;border:1px solid #444}.bs:hover{background:#3d3d54}
-.bc{background:linear-gradient(135deg,#00d2ff,#7b2ff7);color:#fff;font-size:.9rem;padding:10px 24px}
-.bc:hover{opacity:.9}.bc.ok{background:#00b894!important;background-image:none!important}
-.tw{overflow-x:auto;margin-bottom:24px;border-radius:8px;border:1px solid #2d2d44}
+body{background:#1a1a2e;color:#e0e0e0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px}
+h1{font-size:1.6rem;margin:20px 0 24px;color:#fff;letter-spacing:.5px}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin-bottom:20px;background:#16213e;padding:14px 20px;border-radius:10px;border:1px solid #0f3460}
+.controls label{font-size:.85rem;color:#a0a0c0}
+.controls input[type=number]{width:56px;padding:6px 8px;border:1px solid #0f3460;border-radius:6px;background:#1a1a2e;color:#e0e0e0;font-size:.9rem;text-align:center}
+.controls input[type=number]:focus{outline:none;border-color:#e94560}
+.btn{padding:6px 14px;border:none;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:500;transition:all .2s}
+.btn-primary{background:#e94560;color:#fff}
+.btn-primary:hover{background:#c73652}
+.btn-secondary{background:#0f3460;color:#e0e0e0}
+.btn-secondary:hover{background:#1a4a8a}
+.btn-danger{background:#533;color:#e88}
+.btn-danger:hover{background:#744;color:#faa}
+.table-wrapper{overflow-x:auto;max-width:95vw;margin-bottom:20px}
 table{border-collapse:collapse;width:100%;min-width:400px}
-th,td{border:1px solid #2d2d44;padding:0}
-th{background:#16213e}td{background:#1a1a2e}
-.as{display:flex;justify-content:center;gap:2px;padding:4px}
-.ab{width:28px;height:24px;border:1px solid #444;background:transparent;color:#aaa;cursor:pointer;border-radius:3px;font-size:.7rem;display:flex;align-items:center;justify-content:center}
-.ab.on{background:#7b2ff7;color:#fff;border-color:#7b2ff7}
-.ci{width:100%;min-width:80px;padding:8px 10px;background:transparent;border:none;color:#e0e0e0;font-size:.9rem;outline:none}
-.ci:focus{background:#16213e}
-th .ci{font-weight:600;text-align:center}
-.ra{width:36px;background:#16213e;text-align:center;vertical-align:middle}
-.rx{background:none;border:none;color:#e74c3c;cursor:pointer;font-size:1.1rem;opacity:.5;transition:opacity .2s}
-.rx:hover{opacity:1}
-.ps{margin-top:16px}
-.pl{font-size:.9rem;color:#888;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
-.pb{background:#0f0f23;border:1px solid #2d2d44;border-radius:8px;padding:16px;font-family:'SF Mono','Fira Code',monospace;font-size:.85rem;line-height:1.6;overflow-x:auto;white-space:pre}
-.ca{width:100%;min-height:80px;background:#0f0f23;border:1px solid #2d2d44;border-radius:8px;padding:12px;color:#e0e0e0;font-family:monospace;font-size:.85rem;resize:vertical;margin-bottom:10px}
-.cs{margin-bottom:20px;padding:16px;background:#16213e;border-radius:8px;border:1px solid #2d2d44}
-.cs summary{cursor:pointer;color:#00d2ff;font-size:.9rem}
-.fw{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.ss{padding:6px 10px;background:#0f0f23;border:1px solid #444;border-radius:4px;color:#e0e0e0;font-size:.85rem}
-.rt{margin-top:16px;overflow-x:auto}
-.rt table{border-collapse:collapse;width:auto;min-width:auto}
-.rt th,.rt td{border:1px solid #444;padding:8px 14px;font-size:.85rem}
-.rt th{background:#7b2ff7;color:#fff}.rt td{background:#16213e}
-footer{text-align:center;color:#555;font-size:.75rem;margin-top:40px;padding:20px 0}
+th,td{border:1px solid #0f3460;padding:0;position:relative}
+th{background:#16213e}
+td{background:#1a1a2e}
+th .cell-input,td .cell-input{width:100%;padding:8px 10px;border:none;background:transparent;color:#e0e0e0;font-size:.88rem;outline:none;min-width:80px}
+th .cell-input{color:#fff;font-weight:600}
+th .cell-input::placeholder,td .cell-input::placeholder{color:#555}
+.cell-input:focus{background:rgba(233,69,96,.08)}
+.align-row{display:flex;justify-content:center;gap:2px;padding:4px;background:#0d1b36;border-top:1px solid #0f3460}
+.align-btn{width:28px;height:24px;border:1px solid #0f3460;background:transparent;color:#667;cursor:pointer;border-radius:4px;font-size:.7rem;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.align-btn:hover{border-color:#e94560;color:#e94560}
+.align-btn.active{background:#e94560;color:#fff;border-color:#e94560}
+.output-section{width:100%;max-width:800px;margin-top:10px}
+.output-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.output-header h2{font-size:1rem;color:#a0a0c0}
+.output-box{background:#16213e;border:1px solid #0f3460;border-radius:10px;padding:16px;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:.84rem;white-space:pre;overflow-x:auto;line-height:1.6;color:#c0c0e0;min-height:80px;position:relative}
+.copy-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#e94560;color:#fff;padding:8px 20px;border-radius:6px;font-size:.85rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99}
+.copy-toast.show{opacity:1}
+@media(max-width:600px){
+  h1{font-size:1.2rem}
+  .controls{padding:10px 14px;gap:6px}
+  .btn{padding:5px 10px;font-size:.78rem}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>&#x1F4CA; AI Markdown Table Generator</h1>
-<p class="sub">Create beautiful Markdown tables visually</p>
-<details class="cs"><summary>&#x1F4C2; Import CSV</summary>
-<div class="fw">
-<label>Separator: <select id="sep" class="ss"><option value=",">Comma</option><option value="&#9;">Tab</option><option value=";">Semicolon</option></select></label>
-<label class="btn bs" style="cursor:pointer">Upload CSV<input type="file" id="csvF" accept=".csv,.tsv,.txt" style="display:none"></label>
-</div>
-<textarea id="csvT" class="ca" placeholder="Paste CSV here..."></textarea>
-<button class="btn bp" onclick="impCSV()">Import</button>
-</details>
-<div class="toolbar">
-<button class="btn bp" onclick="addR()">+ Row</button>
-<button class="btn bp" onclick="addC()">+ Column</button>
-<button class="btn bd" onclick="delR()">&#x2212; Row</button>
-<button class="btn bd" onclick="delC()">&#x2212; Column</button>
-<button class="btn bs" onclick="reset()">Reset</button>
-</div>
-<div class="tw"><table id="tbl"></table></div>
-<div class="ps"><div class="pl"><span>Markdown Output</span><button class="btn bc" id="cpB" onclick="cpMD()">&#x1F4CB; Copy</button></div><div class="pb" id="mdO"></div></div>
-<div class="ps"><div class="pl"><span>Rendered Preview</span></div><div class="rt" id="prev"></div></div>
-</div>
-<footer>AI Markdown Table Generator</footer>
-<script>
-var C=3,R=3,H=[],D=[],A=[];
-function init(r,c,h,d,a){R=r;C=c;H=h||mk(c,function(i){return"Header "+(i+1)});D=d||mk(r,function(){return mk(c,function(){return""})});A=a||mk(c,function(){return"left"});draw()}
-function mk(n,fn){var a=[];for(var i=0;i<n;i++)a.push(fn(i));return a}
-function draw(){rTbl();uMD()}
-function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
-function rTbl(){
-var t=document.getElementById("tbl"),s="<thead><tr>";
-for(var j=0;j<C;j++){
-s+='<th><div style="display:flex;flex-direction:column;align-items:stretch">';
-s+='<input class="ci" value="'+esc(H[j])+'" oninput="H['+j+']=this.value;uMD()" placeholder="Header">';
-s+='<div class="as">';
-var als=["left","center","right"];
-for(var k=0;k<3;k++){
-var al=als[k],sym=al==="left"?"L":al==="center"?"C":"R";
-var cls=A[j]===al?" on":"";
-s+='<button class="ab'+cls+'" onclick="A['+j+']='+"'"+al+"'"+';draw()">'+sym+"</button>";
-}
-s+="</div></div></th>";
-}
-s+='<th class="ra"></th></tr></thead><tbody>';
-for(var i=0;i<R;i++){
-s+="<tr>";
-for(var j=0;j<C;j++){
-var st=A[j]==="center"?"text-align:center":A[j]==="right"?"text-align:right":"";
-s+='<td><input class="ci" style="'+st+'" value="'+esc(D[i][j])+'" oninput="D['+i+']['+j+']=this.value;uMD()" placeholder="..."></td>';
-}
-s+='<td class="ra"><button class="rx" onclick="rmR('+i+')" title="Delete row">&times;</button></td>';
-s+="</tr>";
-}
-s+="</tbody>";
-t.innerHTML=s;
-}
-function uMD(){
-var w=mk(C,function(j){var m=H[j].length;for(var i=0;i<R;i++)m=Math.max(m,D[i][j].length);return Math.max(m,3)});
-var lines=[];
-var hdr="|";for(var j=0;j<C;j++)hdr+=" "+pad(H[j],w[j])+" |";lines.push(hdr);
-var sep="|";for(var j=0;j<C;j++){
-var al=A[j],d="-".repeat(w[j]);
-if(al==="center")sep+=" :"+d.slice(0,-2)+": |";
-else if(al==="right")sep+=" "+d.slice(0,-1)+": |";
-else sep+=" "+d+" |";
-}lines.push(sep);
-for(var i=0;i<R;i++){var row="|";for(var j=0;j<C;j++)row+=" "+pad(D[i][j],w[j],A[j])+" |";lines.push(row)}
-var md=lines.join("\n");
-var el=document.getElementById("mdO");
-var colored=md.replace(/\|/g,'<span style="color:#7b2ff7">|</span>').replace(/([-:]+)/g,'<span style="color:#444">$1</span>');
-el.innerHTML=colored;
-el.dataset.raw=md;
-renderPrev(md);
-}
-function pad(s,w,al){
-var d=w-s.length;if(d<=0)return s;
-if(al==="center"){var l=Math.floor(d/2),r=d-l;return " ".repeat(l)+s+" ".repeat(r)}
-if(al==="right")return " ".repeat(d)+s;
-return s+" ".repeat(d);
-}
-function renderPrev(md){
-var lines=md.split("\n");if(lines.length<3)return;
-var hs=lines[0].split("|").filter(function(x){return x.trim()!=""}).map(function(x){return x.trim()});
-var s='<table><thead><tr>';
-for(var j=0;j<hs.length;j++){var al=A[j]||"left";s+='<th style="text-align:'+al+'">'+esc(hs[j])+"</th>"}
-s+="</tr></thead><tbody>";
-for(var i=2;i<lines.length;i++){
-var cells=lines[i].split("|").filter(function(x){return x.trim()!=""}).map(function(x){return x.trim()});
-s+="<tr>";for(var j=0;j<cells.length;j++){var al=A[j]||"left";s+='<td style="text-align:'+al+'">'+esc(cells[j])+"</td>"}s+="</tr>";
-}
-s+="</tbody></table>";
-document.getElementById("prev").innerHTML=s;
-}
-function addR(){D.push(mk(C,function(){return""}));R++;draw()}
-function addC(){C++;H.push("Header "+C);for(var i=0;i<R;i++)D[i].push("");A.push("left");draw()}
-function delR(){if(R>1){D.pop();R--;draw()}}
-function delC(){if(C>1){C--;H.pop();A.pop();for(var i=0;i<R;i++)D[i].pop();draw()}}
-function rmR(i){if(R>1){D.splice(i,1);R--;draw()}}
-function reset(){init(3,3)}
-function cpMD(){
-var md=document.getElementById("mdO").dataset.raw;
-navigator.clipboard.writeText(md).then(function(){
-var b=document.getElementById("cpB");b.classList.add("ok");b.textContent="\u2705 Copied!";
-setTimeout(function(){b.classList.remove("ok");b.innerHTML="&#x1F4CB; Copy"},1500);
-});
-}
-function impCSV(){
-var txt=document.getElementById("csvT").value.trim();
-if(!txt)return;
-var sep=document.getElementById("sep").value;
-var rows=txt.split("\n").map(function(r){return r.split(sep)});
-if(rows.length<1)return;
-var nc=Math.max.apply(null,rows.map(function(r){return r.length}));
-var h=rows[0].map(function(c){return c.trim()});
-while(h.length<nc)h.push("");
-var d=[];
-for(var i=1;i<rows.length;i++){
-var r=rows[i].map(function(c){return c.trim()});
-while(r.length<nc)r.push("");
-d.push(r);
-}
-if(d.length===0)d=[mk(nc,function(){return""})];
-init(d.length,nc,h,d,mk(nc,function(){return"left"}));
-}
-document.getElementById("csvF").addEventListener("change",function(e){
-var f=e.target.files[0];if(!f)return;
-var r=new FileReader();
-r.onload=function(ev){document.getElementById("csvT").value=ev.target.result;impCSV()};
-r.readAsText(f);
-});
-init(3,3);
 
+<h1>AI Markdown Table Generator</h1>
+
+<div class="controls">
+  <label>Rows</label>
+  <input type="number" id="rowCount" min="1" max="50" value="3">
+  <label>Cols</label>
+  <input type="number" id="colCount" min="1" max="20" value="3">
+  <button class="btn btn-secondary" onclick="addRow()">+ Row</button>
+  <button class="btn btn-danger" onclick="removeRow()">− Row</button>
+  <button class="btn btn-secondary" onclick="addCol()">+ Col</button>
+  <button class="btn btn-danger" onclick="removeCol()">− Col</button>
+</div>
+
+<div class="table-wrapper">
+  <table id="editTable"></table>
+</div>
+
+<div class="output-section">
+  <div class="output-header">
+    <h2>Markdown Output</h2>
+    <button class="btn btn-primary" onclick="copyMarkdown()">📋 Copy</button>
+  </div>
+  <div class="output-box" id="markdownOutput"></div>
+</div>
+
+<div class="copy-toast" id="toast">Copied to clipboard!</div>
+
+<script>
+let rows = 3, cols = 3;
+let data = [], aligns = [];
+
+function init() {
+  data = [];
+  aligns = Array(cols).fill('left');
+  for (let r = 0; r <= rows; r++) {
+    const row = [];
+    for (let c = 0; c < cols; c++) {
+      row.push(r === 0 ? 'Header ' + (c + 1) : '');
+    }
+    data.push(row);
+  }
+  render();
+}
+
+function render() {
+  document.getElementById('rowCount').value = rows;
+  document.getElementById('colCount').value = cols;
+  const table = document.getElementById('editTable');
+  let html = '';
+  // Header row
+  html += '<thead><tr>';
+  for (let c = 0; c < cols; c++) {
+    html += '<th><input class="cell-input" data-r="0" data-c="' + c + '" value="' + esc(data[0][c]) + '" placeholder="Header"></th>';
+  }
+  html += '</tr><tr>';
+  for (let c = 0; c < cols; c++) {
+    html += '<th><div class="align-row">' +
+      '<button class="align-btn' + (aligns[c]==='left'?' active':'') + '" data-c="'+c+'" data-a="left" title="Left">⬅</button>' +
+      '<button class="align-btn' + (aligns[c]==='center'?' active':'') + '" data-c="'+c+'" data-a="center" title="Center">⬌</button>' +
+      '<button class="align-btn' + (aligns[c]==='right'?' active':'') + '" data-c="'+c+'" data-a="right" title="Right">➡</button>' +
+      '</div></th>';
+  }
+  html += '</tr></thead><tbody>';
+  for (let r = 1; r <= rows; r++) {
+    html += '<tr>';
+    for (let c = 0; c < cols; c++) {
+      html += '<td><input class="cell-input" data-r="' + r + '" data-c="' + c + '" value="' + esc(data[r][c]) + '" placeholder="cell"></td>';
+    }
+    html += '</tr>';
+  }
+  html += '</tbody>';
+  table.innerHTML = html;
+
+  table.querySelectorAll('.cell-input').forEach(el => {
+    el.addEventListener('input', function() {
+      data[+this.dataset.r][+this.dataset.c] = this.value;
+      genMarkdown();
+    });
+  });
+  table.querySelectorAll('.align-btn').forEach(el => {
+    el.addEventListener('click', function() {
+      aligns[+this.dataset.c] = this.dataset.a;
+      render();
+    });
+  });
+  genMarkdown();
+}
+
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function genMarkdown() {
+  const colWidths = [];
+  for (let c = 0; c < cols; c++) {
+    let max = 3;
+    for (let r = 0; r <= rows; r++) {
+      const len = (data[r][c] || '').length;
+      if (len > max) max = len;
+    }
+    colWidths.push(max);
+  }
+  let md = '| ';
+  for (let c = 0; c < cols; c++) {
+    md += (data[0][c] || '').padEnd(colWidths[c]) + ' | ';
+  }
+  md = md.trimEnd() + '\n| ';
+  for (let c = 0; c < cols; c++) {
+    const w = colWidths[c];
+    if (aligns[c] === 'center') md += ':' + '-'.repeat(w - 2) + ':';
+    else if (aligns[c] === 'right') md += '-'.repeat(w - 1) + ':';
+    else md += ':' + '-'.repeat(w - 1);
+    md += ' | ';
+  }
+  md = md.trimEnd();
+  for (let r = 1; r <= rows; r++) {
+    md += '\n| ';
+    for (let c = 0; c < cols; c++) {
+      md += (data[r][c] || '').padEnd(colWidths[c]) + ' | ';
+    }
+    md = md.trimEnd();
+  }
+  document.getElementById('markdownOutput').textContent = md;
+}
+
+function addRow() { rows++; data.push(Array(cols).fill('')); render(); }
+function removeRow() { if (rows > 1) { rows--; data.pop(); render(); } }
+function addCol() { cols++; aligns.push('left'); for (let r = 0; r <= rows; r++) data[r].push(r===0?'Header '+cols:''); render(); }
+function removeCol() { if (cols > 1) { cols--; aligns.pop(); for (let r = 0; r <= rows; r++) data[r].pop(); render(); } }
+
+document.getElementById('rowCount').addEventListener('change', function() {
+  const v = Math.max(1, Math.min(50, +this.value));
+  while (rows < v) { rows++; data.push(Array(cols).fill('')); }
+  while (rows > v) { rows--; data.pop(); }
+  render();
+});
+document.getElementById('colCount').addEventListener('change', function() {
+  const v = Math.max(1, Math.min(20, +this.value));
+  while (cols < v) { cols++; aligns.push('left'); for (let r = 0; r <= rows; r++) data[r].push(r===0?'Header '+cols:''); }
+  while (cols > v) { cols--; aligns.pop(); for (let r = 0; r <= rows; r++) data[r].pop(); }
+  render();
+});
+
+function copyMarkdown() {
+  const text = document.getElementById('markdownOutput').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1500);
+  });
+}
+
+init();
 </script>
-<!-- Pro Features Section -->
-<style>
-.pro-section{position:relative;max-width:1100px;margin:30px auto;padding:0}
-.pro-blur-wrap{position:relative;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .2s}
-.pro-blur-wrap:hover{transform:translateY(-2px)}
-.pro-mock{padding:24px;background:#16213e;border:1px solid #2d2d44;border-radius:12px;filter:blur(3px);-webkit-filter:blur(3px);opacity:.6;pointer-events:none;user-select:none}
-.pro-mock h3{font-size:1rem;margin-bottom:14px;color:#fff}
-.pro-mock-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-.pro-mock-item{padding:14px;background:rgba(255,255,255,.04);border-radius:8px;border:1px solid #2d2d44}
-.pro-mock-item .pm-title{font-size:.85rem;color:#ccc;margin-bottom:6px;font-weight:600}
-.pro-mock-item .pm-desc{font-size:.75rem;color:#666}
-.pro-lock-overlay{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(26,26,46,.4);border-radius:12px;z-index:2}
-.pro-lock-icon{font-size:2.5rem;margin-bottom:8px}
-.pro-lock-text{font-size:1.1rem;font-weight:700;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
-.pro-lock-sub{font-size:.8rem;color:rgba(255,255,255,.7);margin-top:4px}
-.pro-modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-.pro-modal-overlay.active{display:flex}
-.pro-modal{background:#16213e;border:1px solid #2d2d44;border-radius:16px;padding:32px;width:100%;max-width:420px;text-align:center;animation:proModalIn .3s ease}
-@keyframes proModalIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
-.pro-modal h3{font-size:1.3rem;margin-bottom:4px;color:#fff}
-.pro-modal .pro-subtitle{font-size:.85rem;color:#888;margin-bottom:8px}
-.pro-modal .pro-price{font-size:2.2rem;font-weight:700;background:linear-gradient(135deg,#00d2ff,#7b2ff7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:12px 0 4px}
-.pro-modal .pro-price-note{font-size:.8rem;color:#888;margin-bottom:16px}
-.pro-modal ul{list-style:none;text-align:left;margin:0 0 20px;padding:0}
-.pro-modal ul li{padding:10px 0;font-size:.9rem;color:#ddd;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:10px}
-.pro-modal ul li:last-child{border-bottom:none}
-.pro-modal ul li::before{content:'✓';color:#7b2ff7;font-weight:700;font-size:1.1rem}
-.pro-upgrade-btn{display:block;width:100%;padding:14px;background:linear-gradient(135deg,#00d2ff,#7b2ff7);color:#fff;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;text-decoration:none;text-align:center;transition:opacity .2s}
-.pro-upgrade-btn:hover{opacity:.9}
-.pro-maybe-btn{background:none;border:none;color:#888;font-size:.85rem;cursor:pointer;margin-top:14px;padding:8px;transition:color .2s}
-.pro-maybe-btn:hover{color:#fff}
-@media(max-width:700px){.pro-mock-grid{grid-template-columns:1fr}}
-</style>
-<div class="pro-section">
-<div class="pro-blur-wrap" onclick="document.getElementById('proModal').classList.add('active')">
-<div class="pro-mock">
-<h3>⚡ Pro Features</h3>
-<div class="pro-mock-grid">
-<div class="pro-mock-item"><div class="pm-title">📊 Excel Import</div><div class="pm-desc">Import .xlsx and .xls files directly into markdown tables with auto-formatting</div></div>
-<div class="pro-mock-item"><div class="pm-title">🔗 Merge Cells</div><div class="pm-desc">Merge rows and columns with colspan/rowspan support for complex layouts</div></div>
-<div class="pro-mock-item"><div class="pm-title">📑 Multi-Table Manager</div><div class="pm-desc">Manage multiple tables in one workspace with tabs, naming, and batch export</div></div>
-</div>
-</div>
-<div class="pro-lock-overlay">
-<div class="pro-lock-icon">🔒</div>
-<div class="pro-lock-text">Pro Features</div>
-<div class="pro-lock-sub">Click to unlock</div>
-</div>
-</div>
-</div>
-<div class="pro-modal-overlay" id="proModal" onclick="if(event.target===this)this.classList.remove('active')">
-<div class="pro-modal">
-<h3>📊 Markdown Table Pro</h3>
-<div class="pro-subtitle">Supercharge your table workflow</div>
-<div class="pro-price">$9</div>
-<div class="pro-price-note">One-time payment · Lifetime access</div>
-<ul>
-<li>Excel file import (.xlsx, .xls)</li>
-<li>Merge cells with colspan & rowspan</li>
-<li>Multi-table workspace with tabs</li>
-<li>Batch export all tables</li>
-<li>Priority support & updates</li>
-</ul>
-<a href="https://feifeicch.gumroad.com/l/ai-markdown-table-pro" target="_blank" class="pro-upgrade-btn">Upgrade to Pro — $9</a>
-<button class="pro-maybe-btn" onclick="document.getElementById('proModal').classList.remove('active')">Maybe later</button>
-</div>
-</div>
 <script src="https://alwingulla.com/88/tag.min.js" data-zone="130747" async data-cfasync="false"></script>
 </body>
 </html>
